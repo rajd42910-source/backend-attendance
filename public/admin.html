@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Admin Panel — AttendX</title>
+  <meta name="description" content="AttendX Admin Panel — Manage employees, offices, QR codes and reports">
+  <meta name="theme-color" content="#0A0A14">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div class="bg-gradient"></div>
+
+<div class="app-container admin-layout" id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+      Admin Panel
+    </div>
+    <div class="header-actions">
+      <span class="badge badge-admin"><i class="fas fa-crown"></i> Admin</span>
+      <div class="avatar" id="admin-avatar" title="Admin profile">A</div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content section fade-in" role="main">
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-employees-btn" onclick="switchTab('employees')" role="tab" aria-selected="true">
+        <i class="fas fa-users"></i> Employees
+      </button>
+      <button class="tab-btn" id="tab-offices-btn" onclick="switchTab('offices')" role="tab" aria-selected="false">
+        <i class="fas fa-building"></i> Offices
+      </button>
+      <button class="tab-btn" id="tab-qr-btn" onclick="switchTab('qr')" role="tab" aria-selected="false">
+        <i class="fas fa-qrcode"></i> QR Codes
+      </button>
+      <button class="tab-btn" id="tab-reports-btn" onclick="switchTab('reports')" role="tab" aria-selected="false">
+        <i class="fas fa-chart-bar"></i> Reports
+      </button>
+    </div>
+
+    <!-- ===== EMPLOYEES TAB ===== -->
+    <div class="tab-content active" id="tab-employees" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Employees</div>
+          <div class="section-subtitle" id="emp-count">Loading...</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openEmployeeModal()" id="add-emp-btn">
+          <i class="fas fa-plus"></i> Add
+        </button>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="search-filter-row mb-4">
+        <div class="search-box">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="emp-search" class="form-control search-input" placeholder="Search by name, ID, or email..." oninput="filterEmployees()">
+        </div>
+        <div class="filter-group">
+          <select id="emp-filter-role" class="form-control filter-select" onchange="filterEmployees()">
+            <option value="all">All Roles</option>
+            <option value="employee">Employees Only</option>
+            <option value="admin">Admins Only</option>
+          </select>
+          <select id="emp-filter-status" class="form-control filter-select" onchange="filterEmployees()">
+            <option value="all">All Statuses</option>
+            <option value="active">Active Only</option>
+            <option value="inactive">Inactive Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="table" id="employees-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>ID</th>
+              <th>Department</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="employees-tbody">
+            <tr><td colspan="6"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading employees...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== OFFICES TAB ===== -->
+    <div class="tab-content" id="tab-offices" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Offices</div>
+          <div class="section-subtitle" id="office-count">Loading...</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openOfficeModal()">
+          <i class="fas fa-plus"></i> Add
+        </button>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Office</th>
+              <th>Location</th>
+              <th>Radius</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="offices-tbody">
+            <tr><td colspan="5"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading offices...</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== QR CODES TAB ===== -->
+    <div class="tab-content" id="tab-qr" role="tabpanel">
+      <div class="section-title mb-4">Generate QR Code</div>
+
+      <div class="form-group">
+        <label class="form-label" for="qr-office-select">Select Office</label>
+        <select id="qr-office-select" class="form-control" onchange="loadOfficeQR()">
+          <option value="">-- Choose an office --</option>
+        </select>
+      </div>
+
+      <div id="qr-display-wrapper" class="hidden" style="text-align:center;">
+        <div class="card" style="display:inline-block;padding:28px;margin:0 auto;">
+          <h3 id="qr-office-name" style="margin-bottom:16px;font-size:16px;"></h3>
+          <div class="qr-wrapper" style="margin:0 auto 16px;">
+            <div id="qr-display"></div>
+          </div>
+          <p class="text-sm text-muted" style="margin-bottom:16px;">
+            <i class="fas fa-info-circle"></i>
+            Print and display at your office entrance
+          </p>
+          <div class="flex gap-2 justify-center flex-wrap">
+            <button class="btn btn-primary btn-sm" onclick="downloadQR()" id="download-qr-btn">
+              <i class="fas fa-download"></i> Download PNG
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="regenerateQR()" id="regen-qr-btn">
+              <i class="fas fa-sync-alt"></i> Regenerate
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qr-placeholder" class="empty-state" style="margin-top:32px;">
+        <i class="fas fa-qrcode"></i>
+        <h3>Select an office</h3>
+        <p>Choose an office above to generate its QR code</p>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS TAB ===== -->
+    <div class="tab-content" id="tab-reports" role="tabpanel">
+      <div class="section-title mb-4">Today's Report</div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(0,217,126,0.15);color:var(--success);"><i class="fas fa-user-check"></i></div>
+          <div class="stat-value text-success" id="r-present">—</div>
+          <div class="stat-label">Present Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,71,87,0.15);color:var(--danger);"><i class="fas fa-user-times"></i></div>
+          <div class="stat-value text-danger" id="r-absent">—</div>
+          <div class="stat-label">Absent</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(255,184,0,0.15);color:var(--warning);"><i class="fas fa-clock"></i></div>
+          <div class="stat-value text-warning" id="r-late">—</div>
+          <div class="stat-label">Late Arrivals</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(108,99,255,0.15);color:var(--primary);"><i class="fas fa-users"></i></div>
+          <div class="stat-value text-gradient" id="r-total">—</div>
+          <div class="stat-label">Total Employees</div>
+        </div>
+      </div>
+
+      <!-- Filter + Table -->
+      <div class="section-header">
+        <div class="section-title" style="font-size:16px;">Attendance Log</div>
+        <div class="flex gap-2 items-center">
+          <input type="date" id="report-date" class="form-control btn-sm" style="padding:8px 10px;font-size:13px;">
+          <button class="btn btn-outline btn-sm" onclick="loadReport()"><i class="fas fa-search"></i></button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>ID</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Duration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="report-tbody">
+            <tr><td colspan="6"><div class="empty-state"><i class="fas fa-calendar-alt"></i><p>Select a date to view attendance</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+    <button type="button" class="nav-item active" data-section="employees" onclick="switchTab('employees')">
+      <i class="fas fa-users"></i>
+      <span>Employees</span>
+    </button>
+    <button type="button" class="nav-item" data-section="offices" onclick="switchTab('offices')">
+      <i class="fas fa-building"></i>
+      <span>Offices</span>
+    </button>
+    <button type="button" class="nav-item" data-section="qr" onclick="switchTab('qr')">
+      <i class="fas fa-qrcode"></i>
+      <span>QR Codes</span>
+    </button>
+    <button type="button" class="nav-item" data-section="reports" onclick="switchTab('reports')">
+      <i class="fas fa-chart-bar"></i>
+      <span>Reports</span>
+    </button>
+    <button class="nav-item" onclick="logout()" aria-label="Logout">
+      <i class="fas fa-right-from-bracket"></i>
+      <span>Logout</span>
+    </button>
+  </nav>
+
+</div><!-- end .app-container -->
+
+<!-- ===== EMPLOYEE MODAL ===== -->
+<div class="modal-overlay" id="employee-modal" role="dialog" aria-modal="true" aria-labelledby="emp-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="emp-modal-title">Add Employee</h2>
+      <button class="modal-close" onclick="closeModal('employee-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="employee-form" novalidate>
+      <input type="hidden" id="emp-id-hidden">
+      <div class="flex gap-3">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="emp-employee-id">Employee ID</label>
+          <input type="text" id="emp-employee-id" class="form-control" placeholder="EMP001" required>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="emp-role">Role</label>
+          <select id="emp-role" class="form-control">
+            <option value="employee">Employee</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="emp-name">Full Name</label>
+        <input type="text" id="emp-name" class="form-control" placeholder="John Doe" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="emp-email">Email</label>
+        <input type="email" id="emp-email" class="form-control" placeholder="john@company.com" required>
+      </div>
+      <div class="flex gap-3">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="emp-department">Department</label>
+          <input type="text" id="emp-department" class="form-control" placeholder="Engineering">
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="emp-phone">Phone</label>
+          <input type="tel" id="emp-phone" class="form-control" placeholder="+91 XXXXXXXXXX">
+        </div>
+      </div>
+      <div class="form-group" id="emp-status-group" style="display:none;">
+        <label class="form-label" for="emp-status">Account Status</label>
+        <select id="emp-status" class="form-control">
+          <option value="1">Active</option>
+          <option value="0">Inactive</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="emp-password">Password <span id="pass-required" class="text-muted">(required for new)</span></label>
+        <div class="input-group">
+          <i class="fas fa-lock input-icon"></i>
+          <input type="password" id="emp-password" class="form-control" placeholder="Min 8 characters">
+          <i class="fas fa-eye input-toggle" onclick="togglePass('emp-password', this)"></i>
+        </div>
+      </div>
+      <div id="emp-error" class="text-danger text-sm mb-4" style="display:none;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('employee-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="emp-submit-btn">
+          <span id="emp-submit-text">Save Employee</span>
+          <div class="spinner hidden" id="emp-spinner"></div>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== OFFICE MODAL ===== -->
+<div class="modal-overlay" id="office-modal" role="dialog" aria-modal="true" aria-labelledby="office-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="office-modal-title">Add Office</h2>
+      <button class="modal-close" onclick="closeModal('office-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="office-form" novalidate>
+      <input type="hidden" id="office-id-hidden">
+      <div class="form-group">
+        <label class="form-label" for="office-name">Office Name</label>
+        <input type="text" id="office-name" class="form-control" placeholder="Head Office" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="office-address">Address</label>
+        <input type="text" id="office-address" class="form-control" placeholder="123 Business Park, City">
+      </div>
+      <div class="flex gap-3">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="office-lat">Latitude</label>
+          <input type="number" id="office-lat" class="form-control" placeholder="12.9716" step="any" required>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="office-lng">Longitude</label>
+          <input type="number" id="office-lng" class="form-control" placeholder="77.5946" step="any" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="office-radius">GPS Radius (meters)</label>
+        <input type="number" id="office-radius" class="form-control" value="200" min="50" max="2000">
+        <p class="text-xs text-muted" style="margin-top:5px;"><i class="fas fa-info-circle"></i> Employees must be within this distance to mark attendance</p>
+      </div>
+      <div id="office-error" class="text-danger text-sm mb-4" style="display:none;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('office-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="office-submit-btn">
+          <span id="office-submit-text">Save Office</span>
+          <div class="spinner hidden" id="office-spinner"></div>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== CONFIRM MODAL ===== -->
+<div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true">
+  <div class="modal" style="padding:28px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:56px;height:56px;background:rgba(255,71,87,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:24px;color:var(--danger);">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <h2 class="modal-title" id="confirm-title">Confirm Action</h2>
+      <p class="text-sm text-muted mt-2" id="confirm-message">Are you sure you want to proceed?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('confirm-modal')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-action-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EMPLOYEE HISTORY MODAL ===== -->
+<div class="modal-overlay" id="emp-history-modal" role="dialog" aria-modal="true" aria-labelledby="emp-history-modal-title">
+  <div class="modal" style="max-width: 600px;">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="emp-history-modal-title">Attendance History</h2>
+        <p class="text-sm text-muted" id="emp-history-modal-subtitle">Employee Logs</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('emp-history-modal')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    
+    <div class="card mb-4" style="padding:14px 18px;background:rgba(108,99,255,0.08);border-color:rgba(108,99,255,0.2);">
+      <div class="flex items-center justify-between">
+        <div class="text-sm fw-600">Overview</div>
+        <div class="flex gap-3 text-sm text-muted">
+          <span><span class="text-success fw-600" id="hist-present-cnt">0</span> present</span>
+          <span><span class="text-warning fw-600" id="hist-late-cnt">0</span> late</span>
+          <span><span class="text-danger fw-600" id="hist-absent-cnt">0</span> absent</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper" style="max-height: 400px; overflow-y: auto;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Check In</th>
+            <th>Check Out</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="emp-history-tbody">
+          <tr><td colspan="5"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading history...</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/api.js"></script>
+<script>
+// ===========================
+// ADMIN PAGE SCRIPT
+// ===========================
+
+// Auth guard
+if (!requireAuth() || !requireAdmin()) { /* redirected */ }
+
+const user = getUser();
+if (user) {
+  const initials = user.name ? user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) : 'AD';
+  document.getElementById('admin-avatar').textContent = initials;
+}
+
+// ===== TOAST =====
+function showToast(message, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const icons = { success:'fa-check-circle', error:'fa-times-circle', warning:'fa-exclamation-circle', info:'fa-info-circle' };
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span class="toast-text">${message}</span>`;
+  c.appendChild(t);
+  t.addEventListener('click', () => { t.classList.add('removing'); setTimeout(() => t.remove(), 300); });
+  setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 300); }, 4000);
+}
+
+// ===== TABS =====
+function setSidebarActive(name) {
+  document.querySelectorAll('.bottom-nav .nav-item[data-section]').forEach(item => {
+    item.classList.toggle('active', item.dataset.section === name);
+  });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(`tab-${name}-btn`).classList.add('active');
+  document.getElementById(`tab-${name}-btn`).setAttribute('aria-selected','true');
+  document.getElementById(`tab-${name}`).classList.add('active');
+  setSidebarActive(name);
+  if (name === 'employees') loadEmployees();
+  if (name === 'offices') loadOffices();
+  if (name === 'qr') loadQROffices();
+  if (name === 'reports') { loadReport(); loadStats(); }
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
+});
+function togglePass(inputId, icon) {
+  const i = document.getElementById(inputId);
+  const show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  icon.className = `fas fa-${show?'eye-slash':'eye'} input-toggle`;
+}
+
+// ===== FORMAT HELPERS =====
+function fmtTime(dt) {
+  if (!dt) return '—';
+  return new Date(dt).toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:true });
+}
+function fmtDuration(mins) {
+  if (!mins) return '—';
+  return `${Math.floor(mins/60)}h ${mins%60}m`;
+}
+function statusBadge(s) {
+  const map = { present:'badge-present', late:'badge-late', absent:'badge-absent', half_day:'badge-half' };
+  const label = { present:'Present', late:'Late', absent:'Absent', half_day:'Half Day' };
+  return `<span class="badge ${map[s]||'badge-employee'}">${label[s]||s}</span>`;
+}
+
+// ===========================
+// EMPLOYEES
+// ===========================
+let cachedEmployees = [];
+
+function fmtDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+}
+
+async function loadEmployees() {
+  try {
+    const { employees } = await api.getEmployees();
+    cachedEmployees = employees;
+    filterEmployees();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function filterEmployees() {
+  const query = document.getElementById('emp-search').value.toLowerCase().trim();
+  const roleFilter = document.getElementById('emp-filter-role').value;
+  const statusFilter = document.getElementById('emp-filter-status').value;
+
+  const filtered = cachedEmployees.filter(e => {
+    const matchesSearch = !query || 
+      e.name.toLowerCase().includes(query) || 
+      e.employee_id.toLowerCase().includes(query) || 
+      e.email.toLowerCase().includes(query);
+    const matchesRole = roleFilter === 'all' || e.role === roleFilter;
+    const matchesStatus = statusFilter === 'all' || 
+      (statusFilter === 'active' && e.is_active) || 
+      (statusFilter === 'inactive' && !e.is_active);
+    return matchesSearch && matchesRole && matchesStatus;
+  });
+
+  renderEmployeesList(filtered);
+}
+
+function renderEmployeesList(employees) {
+  document.getElementById('emp-count').textContent = `Showing ${employees.length} of ${cachedEmployees.length} total`;
+  const tbody = document.getElementById('employees-tbody');
+  if (!employees.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-users"></i><h3>No employees found</h3><p>Adjust your search filters</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = employees.map(e => `
+    <tr>
+      <td>
+        <div class="fw-600" style="font-size:14px;">${e.name}</div>
+        <div class="text-xs text-muted">${e.email}</div>
+      </td>
+      <td><code style="background:rgba(108,99,255,0.1);color:var(--primary-light);padding:2px 7px;border-radius:4px;font-size:12px;">${e.employee_id}</code></td>
+      <td class="text-sm">${e.department||'—'}</td>
+      <td><span class="badge ${e.role==='admin'?'badge-admin':'badge-employee'}">${e.role}</span></td>
+      <td><span class="badge ${e.is_active?'badge-active':'badge-inactive'}">${e.is_active?'Active':'Inactive'}</span></td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-accent btn-sm" onclick="viewEmployeeHistory(${e.id}, ${JSON.stringify(e.name).replace(/"/g,'&quot;')})" title="View History" aria-label="History ${e.name}"><i class="fas fa-clock-rotate-left"></i></button>
+          <button class="btn btn-outline btn-sm" onclick="openEmployeeModal(${JSON.stringify(e).replace(/"/g,'&quot;')})" aria-label="Edit ${e.name}"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('employee',${e.id},'${e.name}')" aria-label="Delete ${e.name}"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openEmployeeModal(emp = null) {
+  const isEdit = !!emp;
+  document.getElementById('emp-modal-title').textContent = isEdit ? 'Edit Employee' : 'Add Employee';
+  document.getElementById('emp-submit-text').textContent = isEdit ? 'Update Employee' : 'Save Employee';
+  document.getElementById('emp-id-hidden').value = isEdit ? emp.id : '';
+  document.getElementById('emp-employee-id').value = isEdit ? emp.employee_id : '';
+  document.getElementById('emp-employee-id').disabled = isEdit;
+  document.getElementById('emp-name').value = isEdit ? emp.name : '';
+  document.getElementById('emp-email').value = isEdit ? emp.email : '';
+  document.getElementById('emp-department').value = isEdit ? (emp.department||'') : '';
+  document.getElementById('emp-phone').value = isEdit ? (emp.phone||'') : '';
+  document.getElementById('emp-role').value = isEdit ? emp.role : 'employee';
+  document.getElementById('emp-password').value = '';
+  document.getElementById('emp-password').required = !isEdit;
+  document.getElementById('pass-required').textContent = isEdit ? '(leave blank to keep)' : '(required for new)';
+  document.getElementById('emp-status-group').style.display = isEdit ? 'block' : 'none';
+  document.getElementById('emp-status').value = isEdit ? (emp.is_active ? '1' : '0') : '1';
+  document.getElementById('emp-error').style.display = 'none';
+  openModal('employee-modal');
+}
+
+document.getElementById('employee-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('emp-id-hidden').value;
+  const isEdit = !!id;
+  const data = {
+    employeeId: document.getElementById('emp-employee-id').value.trim(),
+    name: document.getElementById('emp-name').value.trim(),
+    email: document.getElementById('emp-email').value.trim(),
+    department: document.getElementById('emp-department').value.trim(),
+    phone: document.getElementById('emp-phone').value.trim(),
+    role: document.getElementById('emp-role').value,
+    password: document.getElementById('emp-password').value,
+    is_active: parseInt(document.getElementById('emp-status').value)
+  };
+  if (!isEdit && !data.password) { document.getElementById('emp-error').textContent = 'Password is required for new employees.'; document.getElementById('emp-error').style.display='block'; return; }
+  document.getElementById('emp-submit-btn').disabled = true;
+  document.getElementById('emp-spinner').classList.remove('hidden');
+  document.getElementById('emp-error').style.display = 'none';
+  try {
+    if (isEdit) { await api.updateEmployee(id, data); showToast('Employee updated!', 'success'); }
+    else { await api.createEmployee(data); showToast('Employee created!', 'success'); }
+    closeModal('employee-modal');
+    loadEmployees();
+  } catch (err) {
+    document.getElementById('emp-error').textContent = err.message;
+    document.getElementById('emp-error').style.display = 'block';
+  } finally {
+    document.getElementById('emp-submit-btn').disabled = false;
+    document.getElementById('emp-spinner').classList.add('hidden');
+  }
+});
+
+async function viewEmployeeHistory(id, name) {
+  document.getElementById('emp-history-modal-title').textContent = `${name}'s Attendance`;
+  document.getElementById('emp-history-modal-subtitle').textContent = 'Personal Log History';
+  openModal('emp-history-modal');
+  
+  const tbody = document.getElementById('emp-history-tbody');
+  tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Loading history...</p></div></td></tr>';
+  
+  try {
+    const { records } = await api.getEmployeeHistory(id, { limit: 100 });
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-calendar-times"></i><h3>No records found</h3><p>This employee has no logs recorded.</p></div></td></tr>';
+      document.getElementById('hist-present-cnt').textContent = 0;
+      document.getElementById('hist-late-cnt').textContent = 0;
+      document.getElementById('hist-absent-cnt').textContent = 0;
+      return;
+    }
+    
+    tbody.innerHTML = records.map(r => `
+      <tr>
+        <td>
+          <div class="fw-600" style="font-size:13px;white-space:nowrap;">${fmtDate(r.date)}</div>
+          ${r.office_name ? `<div class="text-xs text-muted">${r.office_name}</div>` : ''}
+        </td>
+        <td class="text-sm ${r.check_in?'text-success':''}">${fmtTime(r.check_in)}</td>
+        <td class="text-sm ${r.check_out?'text-danger':''}">${fmtTime(r.check_out)}</td>
+        <td class="text-sm fw-600">${fmtDuration(r.duration_minutes)}</td>
+        <td>${statusBadge(r.status)}</td>
+      </tr>
+    `).join('');
+    
+    const counts = { present: 0, late: 0, absent: 0 };
+    records.forEach(r => {
+      if (r.status === 'present') counts.present++;
+      else if (r.status === 'late') counts.late++;
+      else if (r.status === 'absent') counts.absent++;
+    });
+    document.getElementById('hist-present-cnt').textContent = counts.present + counts.late;
+    document.getElementById('hist-late-cnt').textContent = counts.late;
+    document.getElementById('hist-absent-cnt').textContent = counts.absent;
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fas fa-exclamation-circle text-danger"></i><h3>Failed to load</h3><p>${err.message}</p></div></td></tr>`;
+  }
+}
+
+// ===========================
+// OFFICES
+// ===========================
+async function loadOffices() {
+  try {
+    const { offices } = await api.getOffices();
+    document.getElementById('office-count').textContent = `${offices.length} total`;
+    const tbody = document.getElementById('offices-tbody');
+    if (!offices.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-building"></i><h3>No offices</h3><p>Add your first office</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = offices.map(o => `
+      <tr>
+        <td>
+          <div class="fw-600" style="font-size:14px;">${o.name}</div>
+          <div class="text-xs text-muted">${o.address||'No address'}</div>
+        </td>
+        <td class="text-xs text-muted">${parseFloat(o.latitude).toFixed(4)}, ${parseFloat(o.longitude).toFixed(4)}</td>
+        <td class="text-sm">${o.radius_meters}m</td>
+        <td><span class="badge ${o.is_active?'badge-active':'badge-inactive'}">${o.is_active?'Active':'Inactive'}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-accent btn-sm" onclick="goToQR(${o.id})" title="Generate QR"><i class="fas fa-qrcode"></i></button>
+            <button class="btn btn-outline btn-sm" onclick="openOfficeModal(${JSON.stringify(o).replace(/"/g,'&quot;')})"><i class="fas fa-edit"></i></button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete('office',${o.id},'${o.name}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function openOfficeModal(office = null) {
+  const isEdit = !!office;
+  document.getElementById('office-modal-title').textContent = isEdit ? 'Edit Office' : 'Add Office';
+  document.getElementById('office-submit-text').textContent = isEdit ? 'Update Office' : 'Save Office';
+  document.getElementById('office-id-hidden').value = isEdit ? office.id : '';
+  document.getElementById('office-name').value = isEdit ? office.name : '';
+  document.getElementById('office-address').value = isEdit ? (office.address||'') : '';
+  document.getElementById('office-lat').value = isEdit ? office.latitude : '';
+  document.getElementById('office-lng').value = isEdit ? office.longitude : '';
+  document.getElementById('office-radius').value = isEdit ? office.radius_meters : 200;
+  document.getElementById('office-error').style.display = 'none';
+  openModal('office-modal');
+}
+
+document.getElementById('office-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('office-id-hidden').value;
+  const isEdit = !!id;
+  const data = {
+    name: document.getElementById('office-name').value.trim(),
+    address: document.getElementById('office-address').value.trim(),
+    latitude: document.getElementById('office-lat').value,
+    longitude: document.getElementById('office-lng').value,
+    radius_meters: parseInt(document.getElementById('office-radius').value)||200,
+  };
+  document.getElementById('office-submit-btn').disabled = true;
+  document.getElementById('office-spinner').classList.remove('hidden');
+  document.getElementById('office-error').style.display = 'none';
+  try {
+    if (isEdit) { await api.updateOffice(id, data); showToast('Office updated!', 'success'); }
+    else { await api.createOffice(data); showToast('Office created!', 'success'); }
+    closeModal('office-modal');
+    loadOffices();
+  } catch (err) {
+    document.getElementById('office-error').textContent = err.message;
+    document.getElementById('office-error').style.display = 'block';
+  } finally {
+    document.getElementById('office-submit-btn').disabled = false;
+    document.getElementById('office-spinner').classList.add('hidden');
+  }
+});
+
+// ===========================
+// QR CODES
+// ===========================
+let currentOfficeId = null;
+let qrCodeInstance = null;
+
+async function loadQROffices() {
+  try {
+    const { offices } = await api.getOffices();
+    const sel = document.getElementById('qr-office-select');
+    sel.innerHTML = '<option value="">-- Choose an office --</option>' +
+      offices.filter(o=>o.is_active).map(o=>`<option value="${o.id}">${o.name}</option>`).join('');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function loadOfficeQR() {
+  const officeId = document.getElementById('qr-office-select').value;
+  if (!officeId) {
+    document.getElementById('qr-display-wrapper').classList.add('hidden');
+    document.getElementById('qr-placeholder').style.display = '';
+    return;
+  }
+  currentOfficeId = officeId;
+  try {
+    const { qrPayload, office } = await api.getOfficeQR(officeId);
+    renderQR(qrPayload, office.name);
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function renderQR(payload, name) {
+  const display = document.getElementById('qr-display');
+  display.innerHTML = '';
+  qrCodeInstance = new QRCode(display, {
+    text: payload,
+    width: 220, height: 220,
+    colorDark: '#000000', colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H,
+  });
+  document.getElementById('qr-office-name').textContent = name;
+  document.getElementById('qr-display-wrapper').classList.remove('hidden');
+  document.getElementById('qr-placeholder').style.display = 'none';
+}
+
+async function regenerateQR() {
+  if (!currentOfficeId) return;
+  if (!confirm('Regenerate QR code? Old QR codes for this office will stop working.')) return;
+  try {
+    const { qrPayload } = await api.regenerateQR(currentOfficeId);
+    const { offices } = await api.getOffices();
+    const office = offices.find(o=>o.id==currentOfficeId);
+    renderQR(qrPayload, office?.name||'Office');
+    showToast('QR code regenerated!', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function downloadQR() {
+  const canvas = document.querySelector('#qr-display canvas');
+  if (!canvas) { showToast('QR code not loaded yet.', 'warning'); return; }
+  const link = document.createElement('a');
+  const name = document.getElementById('qr-office-name').textContent.replace(/\s+/g,'-');
+  link.download = `QR-${name}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('QR code downloaded!', 'success');
+}
+
+function goToQR(officeId) {
+  switchTab('qr');
+  setTimeout(() => {
+    document.getElementById('qr-office-select').value = officeId;
+    loadOfficeQR();
+  }, 100);
+}
+
+// ===========================
+// REPORTS
+// ===========================
+async function loadStats() {
+  try {
+    const s = await api.getAdminStats();
+    document.getElementById('r-present').textContent = s.todayPresent;
+    document.getElementById('r-absent').textContent = s.todayAbsent;
+    document.getElementById('r-late').textContent = s.todayLate;
+    document.getElementById('r-total').textContent = s.totalEmployees;
+  } catch (err) { console.error(err); }
+}
+
+async function loadReport() {
+  const date = document.getElementById('report-date').value || new Date().toISOString().split('T')[0];
+  document.getElementById('report-date').value = date;
+  try {
+    const { records } = await api.getAdminAttendance({ date });
+    const tbody = document.getElementById('report-tbody');
+    if (!records.length) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-calendar-times"></i><h3>No records</h3><p>No attendance for this date</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map(r => `
+      <tr>
+        <td>
+          <div class="fw-600" style="font-size:14px;">${r.employee_name}</div>
+          <div class="text-xs text-muted">${r.department||'—'}</div>
+        </td>
+        <td><code style="background:rgba(108,99,255,0.1);color:var(--primary-light);padding:2px 6px;border-radius:4px;font-size:12px;">${r.emp_id}</code></td>
+        <td class="text-sm text-success">${fmtTime(r.check_in)}</td>
+        <td class="text-sm text-danger">${fmtTime(r.check_out)}</td>
+        <td class="text-sm">${fmtDuration(r.duration_minutes)}</td>
+        <td>${statusBadge(r.status)}</td>
+      </tr>
+    `).join('');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ===========================
+// DELETE CONFIRM
+// ===========================
+function confirmDelete(type, id, name) {
+  document.getElementById('confirm-title').textContent = `Delete ${type === 'employee' ? 'Employee' : 'Office'}`;
+  document.getElementById('confirm-message').textContent = `Are you sure you want to deactivate "${name}"? This action can be undone by re-activating them.`;
+  openModal('confirm-modal');
+  document.getElementById('confirm-action-btn').onclick = async () => {
+    try {
+      if (type === 'employee') { await api.deleteEmployee(id); loadEmployees(); }
+      else { await api.deleteOffice(id); loadOffices(); }
+      closeModal('confirm-modal');
+      showToast(`${name} has been deactivated.`, 'success');
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+}
+
+// ===========================
+// INIT
+// ===========================
+document.getElementById('report-date').value = new Date().toISOString().split('T')[0];
+loadEmployees();
+</script>
+</body>
+</html>

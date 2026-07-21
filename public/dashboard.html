@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    try {
+      const user = JSON.parse(localStorage.getItem('attendx_user') || 'null');
+      if (user && user.role === 'admin') {
+        window.location.replace('admin.html');
+      }
+    } catch (e) {}
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Dashboard — AttendX</title>
+  <meta name="description" content="AttendX Employee Dashboard — Mark and track your attendance">
+  <meta name="theme-color" content="#0A0A14">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div class="bg-gradient"></div>
+
+<div class="app-container" id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-logo" aria-label="AttendX">
+      <div class="logo-icon" aria-hidden="true"><i class="fas fa-qrcode"></i></div>
+      AttendX
+    </div>
+    <div class="header-actions">
+      <div class="avatar" id="user-avatar" title="Your profile" aria-label="User profile">?</div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content section fade-in" role="main">
+
+    <!-- Status Card -->
+    <div class="status-card">
+      <div class="status-time" id="current-time" aria-live="polite">--:--</div>
+      <div class="status-date" id="current-date">Loading...</div>
+      <div id="status-indicator" class="status-indicator status-neutral">
+        <span class="status-dot"></span>
+        <span id="status-text">Not Checked In</span>
+      </div>
+    </div>
+
+    <!-- Employee Info -->
+    <div class="card mb-4" style="direction: rtl;">
+      <div class="flex items-center gap-3" style="flex-direction: row-reverse;">
+        <div class="avatar" id="profile-avatar" style="width:50px;height:50px;font-size:18px;flex-shrink:0;">?</div>
+        <div style="flex:1;min-width:0;">
+          <div class="fw-700" id="employee-name" style="font-size:15px;">Loading...</div>
+          <div class="text-sm text-muted" id="employee-id-display">—</div>
+        </div>
+        <span class="badge badge-employee" id="employee-dept-badge">Staff</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="flex gap-4" style="flex-direction: row-reverse;">
+        <div style="flex:1;">
+          <div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:0.5px;">Check-in</div>
+          <div class="fw-700 text-success" id="today-checkin" style="font-size:16px;">—</div>
+        </div>
+        <div style="flex:1;">
+          <div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:0.5px;">Check-out</div>
+          <div class="fw-700 text-danger" id="today-checkout" style="font-size:16px;">—</div>
+        </div>
+        <div style="flex:1;">
+          <div class="text-xs text-muted mb-1" style="text-transform:uppercase;letter-spacing:0.5px;">Duration</div>
+          <div class="fw-700 text-gradient" id="today-duration" style="font-size:16px;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scan QR Button -->
+    <div class="scan-btn-wrapper">
+      <button class="scan-btn" id="scan-qr-btn" aria-label="Scan QR Code to mark attendance">
+        <i class="fas fa-qrcode"></i>
+        <span>SCAN QR</span>
+      </button>
+      <p class="text-sm text-muted" id="scan-hint">Tap to mark attendance</p>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section-header" style="margin-top:4px;">
+      <div>
+        <div class="section-title">Today's Activity</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="loadTodayAttendance()" aria-label="Refresh activity">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+    </div>
+
+    <div class="activity-list" id="activity-list">
+      <div class="empty-state">
+        <i class="fas fa-calendar-alt"></i>
+        <h3>No activity yet</h3>
+        <p>Scan the QR code to check in</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+    <a href="dashboard.html" class="nav-item active" id="nav-home" aria-current="page">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="history.html" class="nav-item" id="nav-history">
+      <i class="fas fa-history"></i>
+      <span>History</span>
+    </a>
+    <a href="admin.html" class="nav-item hidden" id="nav-admin">
+      <i class="fas fa-shield-halved"></i>
+      <span>Admin</span>
+    </a>
+    <button class="nav-item" id="nav-logout" onclick="logout()" aria-label="Logout">
+      <i class="fas fa-right-from-bracket"></i>
+      <span>Logout</span>
+    </button>
+  </nav>
+
+</div><!-- end .app-container -->
+
+<!-- ===== SCANNER MODAL ===== -->
+<div class="modal-overlay" id="scanner-modal" role="dialog" aria-modal="true" aria-label="QR Code Scanner">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Scan Office QR Code</h2>
+      <button class="modal-close" id="close-scanner" aria-label="Close scanner">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="scan-frame" style="margin-bottom:12px;">
+      <div class="scan-corner tr"></div>
+      <div class="scan-corner bl"></div>
+      <div class="scan-line" id="scan-line"></div>
+      <div id="qr-reader" class="qr-reader-shell"></div>
+    </div>
+
+    <div class="scanner-help">
+      <i class="fas fa-expand"></i>
+      <span>Hold the QR code steady inside the frame and let the camera focus.</span>
+    </div>
+
+    <div class="flex gap-2 justify-center" style="margin-bottom:12px;">
+      <button class="btn btn-primary btn-sm" onclick="openCameraScan()" type="button">
+        <i class="fas fa-camera"></i> Start Webcam
+      </button>
+      <label class="btn btn-outline btn-sm" for="photo-input">
+        <i class="fas fa-image"></i> Use Photo
+      </label>
+      <input id="photo-input" type="file" accept="image/*" capture="environment" style="display:none;">
+    </div>
+
+    <p class="text-center text-sm text-muted">Prefer a saved photo if the webcam is struggling.</p>
+
+    <div id="scan-status" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/gps.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

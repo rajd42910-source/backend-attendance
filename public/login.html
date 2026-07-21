@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Login — AttendX</title>
+  <meta name="description" content="Sign in to AttendX — QR Code Office Attendance System">
+  <meta name="theme-color" content="#0A0A14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <div class="bg-gradient"></div>
+
+  <main class="login-page" role="main">
+    <div class="login-card fade-in">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <div class="login-logo-icon" aria-hidden="true">
+          <i class="fas fa-qrcode"></i>
+        </div>
+        <h1>AttendX</h1>
+        <p>Office Attendance System</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" novalidate aria-label="Login form">
+
+        <div class="form-group">
+          <label class="form-label" for="employee-id">Employee ID</label>
+          <div class="input-group">
+            <i class="fas fa-id-badge input-icon" aria-hidden="true"></i>
+            <input
+              type="text"
+              id="employee-id"
+              class="form-control"
+              placeholder="e.g. EMP001"
+              autocomplete="username"
+              autocapitalize="characters"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon" aria-hidden="true"></i>
+            <input
+              type="password"
+              id="password"
+              class="form-control"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
+            <i class="fas fa-eye input-toggle" id="toggle-password" role="button" aria-label="Toggle password visibility" tabindex="0"></i>
+          </div>
+        </div>
+
+        <!-- Error message -->
+        <div id="login-error" class="text-danger text-sm mb-4" role="alert" style="display:none; padding: 10px 14px; background: rgba(255,71,87,0.1); border: 1px solid rgba(255,71,87,0.25); border-radius: 8px;"></div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-btn">
+          <i class="fas fa-sign-in-alt" id="btn-icon"></i>
+          <span id="btn-text">Sign In</span>
+          <div class="spinner hidden" id="btn-spinner"></div>
+        </button>
+
+      </form>
+
+      <div class="divider"></div>
+
+      <p class="text-center text-sm text-muted">
+        <i class="fas fa-shield-halved" style="color:var(--accent);"></i>
+        Secured with JWT Authentication
+      </p>
+
+      <!-- Demo credentials hint -->
+      <div style="margin-top: 16px; padding: 12px; background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2); border-radius: 10px;">
+        <p class="text-xs text-muted text-center mb-2" style="font-weight:600;letter-spacing:0.5px;text-transform:uppercase;">Demo Credentials</p>
+        <div class="flex justify-between text-sm">
+          <div>
+            <span class="text-muted">Admin:</span>
+            <code style="color:var(--primary-light);background:rgba(108,99,255,0.1);padding:1px 6px;border-radius:4px;">ADMIN001</code>
+          </div>
+          <div>
+            <span class="text-muted">Pass:</span>
+            <code style="color:var(--accent);background:rgba(78,205,196,0.1);padding:1px 6px;border-radius:4px;">Admin@123</code>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
